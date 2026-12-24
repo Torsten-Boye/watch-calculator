@@ -240,7 +240,7 @@
       <div class="percent" id="margin-percent" aria-live="polite"></div>
     </div>
     <p class="note">Margin = Sales price − (Purchase + Refurbishment + Delivery + Interest)<br>
-      Interest = (Purchase + Refurbishment) × Rate / 100 / 365 × Days<br>
+      Interest = Purchase × Rate / 100 / 365 × Days<br>
       Margin % = Margin / Sales price × 100</p>
   </section>
 </main>
@@ -260,7 +260,7 @@
   }
 
   function calculate({ sales, purchase, refurb, delivery, rate, days }) {
-    const interest = ((((purchase + refurb) / 100) * rate) / 365) * days;
+    const interest = (((purchase / 100) * rate) / 365) * days;
     const margin = sales - ((purchase + refurb + delivery) + interest);
     return { interest, margin };
   }
