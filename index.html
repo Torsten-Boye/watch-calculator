@@ -188,7 +188,7 @@
 
 <main>
   <form class="card" id="form" novalidate autocomplete="off">
-    <h2>The Timepiece</h2>
+    <h2>Financial data</h2>
 
     <div class="field">
       <label for="purchase">Purchase price</label>
@@ -238,7 +238,7 @@
       <output id="margin" aria-live="polite">—</output>
     </div>
     <p class="note">Margin = Sales price − (Purchase + Refurbishment + Delivery + Interest)<br>
-      Interest = Purchase × Rate / 100 / 365 × Days</p>
+      Interest = (Purchase + Refurbishment) × Rate / 100 / 365 × Days</p>
   </section>
 </main>
 
@@ -257,7 +257,7 @@
   }
 
   function calculate({ sales, purchase, refurb, delivery, rate, days }) {
-    const interest = (((purchase / 100) * rate) / 365) * days;
+    const interest = ((((purchase + refurb) / 100) * rate) / 365) * days;
     const margin = sales - ((purchase + refurb + delivery) + interest);
     return { interest, margin };
   }
