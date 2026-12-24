@@ -168,6 +168,7 @@
     font-variant-numeric: lining-nums tabular-nums;
     overflow-wrap: anywhere;
   }
+  .result .percent { margin-top: 4px; min-height: 1.4em; color: var(--gold-light); font-size: 1rem; font-variant-numeric: tabular-nums; }
   .result.loss { background: linear-gradient(150deg, #7c2720, #3d100c); box-shadow: inset 0 0 0 4px #5a1b16, inset 0 0 0 5px rgba(198, 161, 91, .45); }
   .note { margin-top: 16px; color: var(--muted); font-size: .76rem; line-height: 1.6; text-align: center; }
 </style>
@@ -236,9 +237,11 @@
     <div class="result" id="result">
       <div class="title">Margin</div>
       <output id="margin" aria-live="polite">—</output>
+      <div class="percent" id="margin-percent" aria-live="polite"></div>
     </div>
     <p class="note">Margin = Sales price − (Purchase + Refurbishment + Delivery + Interest)<br>
-      Interest = (Purchase + Refurbishment) × Rate / 100 / 365 × Days</p>
+      Interest = (Purchase + Refurbishment) × Rate / 100 / 365 × Days<br>
+      Margin % = Margin / Sales price × 100</p>
   </section>
 </main>
 
@@ -268,6 +271,8 @@
   const money = new Intl.NumberFormat("da-DK", { style: "currency", currency: "DKK" });
   const plain = new Intl.NumberFormat("da-DK", { maximumFractionDigits: 2 });
 
+  const percent = new Intl.NumberFormat("da-DK", { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
   function update() {
     const v = {};
     for (const id of ids) {
@@ -291,6 +296,8 @@
     $("s-interest-detail").textContent = hasInterest
       ? `${plain.format(v.rate)} % p.a. for ${plain.format(v.days)} days` : "";
     $("margin").textContent = ready ? money.format(margin) : "—";
+    $("margin-percent").textContent = ready && v.sales > 0
+      ? `${percent.format(margin / v.sales)} of sales price` : "";
     $("result").classList.toggle("loss", ready && margin < -0.005);
   }
 
