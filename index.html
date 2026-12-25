@@ -57,11 +57,11 @@
     padding: 0 16px calc(40px + env(safe-area-inset-bottom));
     display: grid;
     gap: 24px;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     align-items: start;
   }
   @media (min-width: 820px) {
-    main { grid-template-columns: 1fr 1fr; }
+    main { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .summary { position: sticky; top: 24px; }
   }
   .card {
@@ -120,6 +120,20 @@
     font-variant-numeric: tabular-nums;
   }
   .unit { padding-right: 14px; color: var(--gold); font-size: .8rem; font-weight: 600; letter-spacing: .08em; }
+  .input .step {
+    flex: none;
+    align-self: stretch;
+    width: 46px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-left: 1px solid var(--line);
+    border-radius: 0;
+    font: 400 1.35rem var(--sans);
+    letter-spacing: 0;
+    touch-action: manipulation; /* no double-tap zoom on repeated taps */
+    user-select: none;
+  }
   .input.invalid { border-color: var(--loss); }
   .error { display: none; color: var(--loss); font-size: .8rem; margin-top: 6px; }
   .invalid + .error { display: block; }
@@ -193,17 +207,17 @@
 
     <div class="field">
       <label for="purchase">Purchase price</label>
-      <div class="input"><input id="purchase" inputmode="decimal" placeholder="0"><span class="unit">DKK</span></div>
+      <div class="input"><input id="purchase" inputmode="decimal" value="75000"><span class="unit">DKK</span><button type="button" class="step" data-for="purchase" data-step="-1000" aria-label="Decrease purchase price by 1000 DKK">−</button><button type="button" class="step" data-for="purchase" data-step="1000" aria-label="Increase purchase price by 1000 DKK">+</button></div>
       <div class="error">Enter a number of 0 or more.</div>
     </div>
     <div class="field">
       <label for="sales">Sales price</label>
-      <div class="input"><input id="sales" inputmode="decimal" placeholder="0"><span class="unit">DKK</span></div>
+      <div class="input"><input id="sales" inputmode="decimal" value="100000"><span class="unit">DKK</span><button type="button" class="step" data-for="sales" data-step="-1000" aria-label="Decrease sales price by 1000 DKK">−</button><button type="button" class="step" data-for="sales" data-step="1000" aria-label="Increase sales price by 1000 DKK">+</button></div>
       <div class="error">Enter a number of 0 or more.</div>
     </div>
     <div class="field">
       <label for="days">Estimated sales time</label>
-      <div class="input"><input id="days" inputmode="decimal" value="30"><span class="unit">DAYS</span></div>
+      <div class="input"><input id="days" inputmode="decimal" value="30"><span class="unit">DAYS</span><button type="button" class="step" data-for="days" data-step="-30" aria-label="Decrease sales time by 30 days">−</button><button type="button" class="step" data-for="days" data-step="30" aria-label="Increase sales time by 30 days">+</button></div>
       <div class="error">Enter a number of 0 or more.</div>
     </div>
     <div class="field">
@@ -301,6 +315,16 @@
     $("result").classList.toggle("loss", ready && margin < -0.005);
   }
 
+  form.addEventListener("click", e => {
+    const button = e.target.closest(".step");
+    if (!button) return;
+    const input = $(button.dataset.for);
+    const current = parseNumber(input.value);
+    if (Number.isNaN(current)) return; // leave invalid text for the user to fix
+    const next = Math.max(0, Math.round((current + Number(button.dataset.step)) * 100) / 100);
+    input.value = String(next).replace(".", ",");
+    update();
+  });
   form.addEventListener("input", update);
   form.addEventListener("submit", e => e.preventDefault());
   form.addEventListener("reset", () => setTimeout(update)); // runs after fields are restored
