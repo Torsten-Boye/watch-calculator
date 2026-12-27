@@ -53,10 +53,11 @@
   }
   .tabs { display: flex; justify-content: center; gap: 8px; margin-top: 26px; }
   .tabs button {
-    width: auto;
-    min-width: 130px;
+    flex: 1;
+    max-width: 140px;
     margin: 0;
-    padding: 12px 18px;
+    padding: 12px 4px;
+    letter-spacing: .14em;
     border-color: var(--gold);
     color: var(--gold-light);
   }
@@ -68,6 +69,7 @@
     padding: 0 16px calc(40px + env(safe-area-inset-bottom));
   }
   .panel[hidden] { display: none; }
+  #panel-settings { grid-template-columns: minmax(0, 488px); justify-content: center; }
   .panel {
     display: grid;
     gap: 24px;
@@ -199,6 +201,12 @@
   .result .percent { margin-top: 4px; min-height: 1.4em; color: var(--gold-light); font-size: 1rem; font-variant-numeric: tabular-nums; }
   #p-message:empty { display: none; }
   .result.loss { background: linear-gradient(150deg, #7c2720, #3d100c); box-shadow: inset 0 0 0 4px #5a1b16, inset 0 0 0 5px rgba(198, 161, 91, .45); }
+  .table-box { margin-top: 22px; border: 1px solid var(--line); border-radius: 3px; }
+  table { width: 100%; border-collapse: collapse; font-size: .86rem; font-variant-numeric: tabular-nums; }
+  th, td { padding: 9px 5px; text-align: right; white-space: nowrap; border-bottom: 1px dashed var(--line); }
+  th:first-child, td:first-child { text-align: left; }
+  th { position: sticky; top: 0; background: var(--paper); color: var(--muted); font-size: .68rem; letter-spacing: .04em; white-space: normal; text-transform: uppercase; border-bottom: 1px solid var(--gold); }
+  tr.current td { background: #dcefdc; font-weight: 600; }
   .note { margin-top: 16px; color: var(--muted); font-size: .76rem; line-height: 1.6; text-align: center; }
 </style>
 </head>
@@ -217,6 +225,7 @@
   <div class="tabs" role="tablist" aria-label="Calculator">
     <button type="button" role="tab" id="tab-margin" aria-controls="panel-margin" aria-selected="true">Margin</button>
     <button type="button" role="tab" id="tab-purchase" aria-controls="panel-purchase" aria-selected="false" tabindex="-1">Purchase</button>
+    <button type="button" role="tab" id="tab-settings" aria-controls="panel-settings" aria-selected="false" tabindex="-1">Settings</button>
   </div>
 </header>
 
@@ -240,21 +249,6 @@
       <div class="input"><input id="days" inputmode="decimal" value="30"><span class="unit">DAYS</span><button type="button" class="step" data-for="days" data-step="-30" aria-label="Decrease sales time by 30 days">−</button><button type="button" class="step" data-for="days" data-step="30" aria-label="Increase sales time by 30 days">+</button></div>
       <div class="error">Enter a number of 0 or more.</div>
     </div>
-    <div class="field">
-      <label for="refurb">Refurbishment</label>
-      <div class="input"><input id="refurb" inputmode="decimal" value="3000"><span class="unit">DKK</span></div>
-      <div class="error">Enter a number of 0 or more.</div>
-    </div>
-    <div class="field">
-      <label for="delivery">Delivery</label>
-      <div class="input"><input id="delivery" inputmode="decimal" value="1000"><span class="unit">DKK</span></div>
-      <div class="error">Enter a number of 0 or more.</div>
-    </div>
-    <div class="field">
-      <label for="rate">Yearly interest rate</label>
-      <div class="input"><input id="rate" inputmode="decimal" value="10"><span class="unit">%</span></div>
-      <div class="error">Enter a number of 0 or more.</div>
-    </div>
 
     <button type="reset">Reset</button>
   </form>
@@ -272,6 +266,12 @@
       <div class="title">Margin</div>
       <output id="margin" aria-live="polite">—</output>
       <div class="percent" id="margin-percent" aria-live="polite"></div>
+    </div>
+    <div class="table-box">
+      <table>
+        <thead><tr><th scope="col">Purchase price</th><th scope="col">Margin</th><th scope="col">Margin %</th></tr></thead>
+        <tbody id="price-table"></tbody>
+      </table>
     </div>
     <p class="note">Margin = Sales price − (Purchase + Refurbishment + Delivery + Interest)<br>
       Interest = Purchase × Rate / 100 / 365 × Days<br>
@@ -297,21 +297,6 @@
       <div class="input"><input id="p-days" inputmode="decimal" value="30"><span class="unit">DAYS</span><button type="button" class="step" data-for="p-days" data-step="-30" aria-label="Decrease sales time by 30 days">−</button><button type="button" class="step" data-for="p-days" data-step="30" aria-label="Increase sales time by 30 days">+</button></div>
       <div class="error">Enter a number of 0 or more.</div>
     </div>
-    <div class="field">
-      <label for="p-refurb">Refurbishment</label>
-      <div class="input"><input id="p-refurb" inputmode="decimal" value="3000"><span class="unit">DKK</span></div>
-      <div class="error">Enter a number of 0 or more.</div>
-    </div>
-    <div class="field">
-      <label for="p-delivery">Delivery</label>
-      <div class="input"><input id="p-delivery" inputmode="decimal" value="1000"><span class="unit">DKK</span></div>
-      <div class="error">Enter a number of 0 or more.</div>
-    </div>
-    <div class="field">
-      <label for="p-rate">Yearly interest rate</label>
-      <div class="input"><input id="p-rate" inputmode="decimal" value="10"><span class="unit">%</span></div>
-      <div class="error">Enter a number of 0 or more.</div>
-    </div>
 
     <button type="reset">Reset</button>
   </form>
@@ -330,10 +315,55 @@
       <output id="p-purchase" aria-live="polite">—</output>
       <div class="percent" id="p-message" aria-live="polite"></div>
     </div>
+    <div class="table-box">
+      <table>
+        <thead><tr><th scope="col">Margin</th><th scope="col">Purchase price</th><th scope="col">Price %</th></tr></thead>
+        <tbody id="p-price-table"></tbody>
+      </table>
+    </div>
     <p class="note">Purchase price = (Sales price − Margin − Refurbishment − Delivery) / (1 + Rate / 100 / 365 × Days)<br>
       Margin = Sales price × Margin % / 100<br>
       Interest = Purchase price × Rate / 100 / 365 × Days</p>
   </section>
+</div>
+<div class="panel" id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
+  <form class="card" id="settings" novalidate autocomplete="off">
+    <h2>Settings</h2>
+
+    <div class="field">
+      <label for="refurb">Refurbishment</label>
+      <div class="input"><input id="refurb" inputmode="decimal" value="3000"><span class="unit">DKK</span></div>
+      <div class="error">Enter a number of 0 or more.</div>
+    </div>
+    <div class="field">
+      <label for="delivery">Delivery</label>
+      <div class="input"><input id="delivery" inputmode="decimal" value="1000"><span class="unit">DKK</span></div>
+      <div class="error">Enter a number of 0 or more.</div>
+    </div>
+    <div class="field">
+      <label for="rate">Yearly interest rate</label>
+      <div class="input"><input id="rate" inputmode="decimal" value="10"><span class="unit">%</span></div>
+      <div class="error">Enter a number of 0 or more.</div>
+    </div>
+    <div class="field">
+      <label for="rows">Table lines</label>
+      <div class="input"><input id="rows" inputmode="numeric" value="50"><span class="unit">LINES</span></div>
+      <div class="error">Enter a whole number from 1 to 500.</div>
+    </div>
+    <div class="field">
+      <label for="step">Table purchase increase</label>
+      <div class="input"><input id="step" inputmode="numeric" value="1000"><span class="unit">DKK</span></div>
+      <div class="error">Enter a whole number of 1 or more.</div>
+    </div>
+    <div class="field">
+      <label for="marginStep">Table margin increase</label>
+      <div class="input"><input id="marginStep" inputmode="decimal" value="1"><span class="unit">%</span></div>
+      <div class="error">Enter a number from 0,01 to 100.</div>
+    </div>
+
+    <button type="reset">Restore defaults</button>
+    <p class="note">Costs and interest apply to both calculators, the line count to both tables. Saved in this browser.</p>
+  </form>
 </div>
 </main>
 
@@ -369,6 +399,7 @@
   const money = new Intl.NumberFormat("da-DK", { style: "currency", currency: "DKK" });
   const plain = new Intl.NumberFormat("da-DK", { maximumFractionDigits: 2 });
   const percent = new Intl.NumberFormat("da-DK", { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const wholeMoney = new Intl.NumberFormat("da-DK", { style: "currency", currency: "DKK", maximumFractionDigits: 0 });
   const show = (n, sign = "") => Number.isNaN(n) ? "—" : (n ? sign : "") + money.format(n);
 
   // Parses the inputs of one tab and marks the invalid ones.
@@ -395,8 +426,18 @@
       ? `${plain.format(v.rate)} % p.a. for ${plain.format(v.days)} days` : "";
   }
 
+  const settingIds = ["refurb", "delivery", "rate"];
+
+  // Values from a calculator tab, combined with the shared values from the Settings tab.
+  function readWithSettings(prefix, ids) {
+    const own = read(prefix, ids);
+    const shared = read("", settingIds);
+    const filled = id => settingIds.includes(id) ? shared.filled(id) : own.filled(id);
+    return { v: { ...own.v, ...shared.v }, filled, valid: own.valid && shared.valid };
+  }
+
   function updateMargin() {
-    const { v, filled, valid } = read("", ["purchase", "sales", "days", "refurb", "delivery", "rate"]);
+    const { v, filled, valid } = readWithSettings("", ["purchase", "sales", "days"]);
     const ready = valid && filled("purchase") && filled("sales");
     const { interest, margin } = calculate(v);
     showCosts("", v, filled, interest, filled("purchase") && !Number.isNaN(interest));
@@ -405,10 +446,69 @@
     $("margin-percent").textContent = ready && v.sales > 0
       ? `${percent.format(margin / v.sales)} of sales price` : "";
     $("result").classList.toggle("loss", ready && margin < -0.005);
+    updateTable(v, valid && filled("sales"));
+  }
+
+  const tableLimits = { rows: 500, step: Number.MAX_SAFE_INTEGER, marginStep: 100 };
+
+  // Marks invalid table settings. All but the margin increase must be whole numbers.
+  function readTableSettings() {
+    const v = {};
+    let valid = true;
+    for (const [id, max] of Object.entries(tableLimits)) {
+      v[id] = parseNumber($(id).value);
+      const min = id === "marginStep" ? 0.01 : 1;
+      const bad = !((id === "marginStep" || Number.isInteger(v[id])) && v[id] >= min && v[id] <= max);
+      $(id).parentElement.classList.toggle("invalid", bad);
+      $(id).setAttribute("aria-invalid", bad);
+      if (bad) valid = false;
+    }
+    return { v, valid };
+  }
+
+  // Purchase prices from the highest whole thousand that still gives a profit and downwards.
+  function priceRows(v, count, step) {
+    const breakEven = calculatePurchase({ ...v, target: 0 }).purchase;
+    const first = (Math.ceil(breakEven / 1000) - 1) * 1000;
+    const rows = [];
+    for (let purchase = first; purchase > 0 && rows.length < count; purchase -= step) {
+      rows.push({ purchase, margin: calculate({ ...v, purchase }).margin });
+    }
+    return rows;
+  }
+
+  function updateTable(v, ready) {
+    const table = readTableSettings();
+    ready = ready && table.valid;
+    const rows = ready ? priceRows(v, table.v.rows, table.v.step) : [];
+    $("price-table").innerHTML = rows.length
+      ? rows.map(r => `<tr${r.purchase === v.purchase ? ' class="current"' : ""}><td>${wholeMoney.format(r.purchase)}</td><td>${money.format(r.margin)}</td><td>${v.sales > 0 ? percent.format(r.margin / v.sales) : "—"}</td></tr>`).join("")
+      : `<tr><td colspan="3">${ready ? "No purchase price gives a profit" : "—"}</td></tr>`;
+  }
+
+  // Margins of 1 % and upwards, with the purchase price that gives each of them.
+  function marginRows(v, count, increase) {
+    const rows = [];
+    for (let i = 0; rows.length < count; i++) {
+      const target = Math.round((1 + i * increase) * 1e6) / 1e6; // avoids 1,2000000000000002
+      const { purchase } = calculatePurchase({ ...v, target });
+      if (!(purchase > 0)) break;
+      rows.push({ target, purchase });
+    }
+    return rows;
+  }
+
+  function updateMarginTable(v, ready) {
+    const table = readTableSettings();
+    ready = ready && table.valid;
+    const rows = ready ? marginRows(v, table.v.rows, table.v.marginStep) : [];
+    $("p-price-table").innerHTML = rows.length
+      ? rows.map(r => `<tr${r.target === v.target ? ' class="current"' : ""}><td>${plain.format(r.target)} %</td><td>${money.format(r.purchase)}</td><td>${v.sales > 0 ? percent.format(r.purchase / v.sales) : "—"}</td></tr>`).join("")
+      : `<tr><td colspan="3">${ready ? "No margin can be reached at this sales price" : "—"}</td></tr>`;
   }
 
   function updatePurchase() {
-    const { v, filled, valid } = read("p-", ["target", "sales", "days", "refurb", "delivery", "rate"]);
+    const { v, filled, valid } = readWithSettings("p-", ["target", "sales", "days"]);
     const ready = valid && filled("target") && filled("sales");
     const { purchase, interest, margin } = calculatePurchase(v);
     const reachable = ready && purchase >= 0;
@@ -421,9 +521,38 @@
       : !reachable ? "This margin cannot be reached at this sales price"
       : v.sales > 0 ? `${percent.format(purchase / v.sales)} of sales price` : "";
     $("p-result").classList.toggle("loss", ready && !reachable);
+    updateMarginTable(v, valid && filled("sales"));
+  }
+
+  // Storage can be blocked, full or hold bad data; the app then works without it.
+  function restore(key, ids) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(key));
+      for (const id of ids) {
+        if (typeof saved?.[id] === "string") $(id).value = saved[id];
+      }
+    } catch {}
+  }
+
+  function store(key, ids) {
+    try {
+      localStorage.setItem(key, JSON.stringify(Object.fromEntries(ids.map(id => [id, $(id).value]))));
+    } catch {}
+  }
+
+  function forget(key) {
+    try { localStorage.removeItem(key); } catch {}
   }
 
   function setUp(form, prefix, update) {
+    const key = prefix ? "urhandleren.purchase" : "urhandleren.margin";
+    const ids = [...form.querySelectorAll("input")].map(input => input.id);
+    restore(key, ids);
+    const changed = () => {
+      update();
+      // keep the last stored values while any field is invalid
+      if (ids.every(id => !Number.isNaN(parseNumber($(id).value)))) store(key, ids);
+    };
     form.addEventListener("click", e => {
       const button = e.target.closest(".step");
       if (!button) return;
@@ -432,16 +561,42 @@
       if (Number.isNaN(current)) return; // leave invalid text for the user to fix
       const next = Math.max(0, Math.round((current + Number(button.dataset.step)) * 100) / 100);
       input.value = String(next).replace(".", ",");
-      update();
+      changed();
     });
-    form.addEventListener("input", update);
+    form.addEventListener("input", changed);
     form.addEventListener("submit", e => e.preventDefault());
-    form.addEventListener("reset", () => setTimeout(update)); // runs after fields are restored
+    form.addEventListener("reset", () => setTimeout(() => { // runs after the defaults are back
+      forget(key);
+      update();
+    }));
     update();
   }
 
   setUp($("form"), "", updateMargin);
   setUp($("p-form"), "p-", updatePurchase);
+
+  const storageKey = "urhandleren.settings";
+  const settings = $("settings");
+  const storedIds = [...settingIds, ...Object.keys(tableLimits)];
+
+  function updateAll() {
+    updateMargin();
+    updatePurchase();
+  }
+
+  restore(storageKey, storedIds);
+  updateAll();
+
+  settings.addEventListener("input", () => {
+    updateAll();
+    if (!read("", settingIds).valid || !readTableSettings().valid) return; // keep the last valid values
+    store(storageKey, storedIds);
+  });
+  settings.addEventListener("submit", e => e.preventDefault());
+  settings.addEventListener("reset", () => setTimeout(() => {
+    forget(storageKey);
+    updateAll();
+  }));
 
   const tabs = [...document.querySelectorAll('[role="tab"]')];
   function select(tab) {
